@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tyler Strandberg — Odoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple-900:#2E1F2A;
+    --purple-800:#3E2739;
+    --purple-700:#714B67;
+    --purple-500:#9C6F91;
+    --purple-300:#C9AFC1;
+    --cream:#FBF8F9;
+    --ink:#241C22;
+    --ink-soft:#6B5C66;
+    --line:rgba(255,255,255,0.16);
+    --line-dark:rgba(46,31,42,0.12);
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    padding:0;
+    height:100%;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(156,111,145,0.35), transparent 55%),
+      radial-gradient(circle at 82% 88%, rgba(113,75,103,0.4), transparent 55%),
+      var(--purple-900);
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+  }
+  .stage{
+    width:100%;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    padding:40px 20px;
+  }
+  .hint{
+    font-family:'Inter', sans-serif;
+    font-size:12.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--purple-300);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    opacity:0.85;
+    user-select:none;
+  }
+  .hint svg{width:14px;height:14px;stroke:var(--purple-300);}
+
+  .card-scene{
+    width:min(90vw, 400px);
+    aspect-ratio: 1.6 / 1;
+    -webkit-perspective:1600px;
+    perspective:1600px;
+    cursor:pointer;
+  }
+  .card{
+    position:relative;
+    width:100%;
+    height:100%;
+    transform-style:preserve-3d;
+    -webkit-transform-style:preserve-3d;
+    transition:transform 0.75s cubic-bezier(.22,.9,.32,1.05);
+  }
+  .card-scene.flipped .card{ -webkit-transform:rotateY(180deg); transform:rotateY(180deg); }
+
+  .face{
+    position:absolute;
+    inset:0;
+    border-radius:18px;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    -webkit-transform:rotateY(0deg) translateZ(0);
+    transform:rotateY(0deg) translateZ(0);
+    overflow:hidden;
+    box-shadow:0 25px 60px -20px rgba(0,0,0,0.55), 0 2px 0 rgba(255,255,255,0.04) inset;
+  }
+
+  /* ---------- FRONT ---------- */
+  .front{
+    background:
+      linear-gradient(155deg, var(--purple-700) 0%, var(--purple-800) 62%, var(--purple-900) 100%);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:26px 28px;
+    color:var(--cream);
+  }
+  .front::before{
+    content:"";
+    position:absolute;
+    right:-70px;
+    top:-70px;
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+  }
+  .front::after{
+    content:"";
+    position:absolute;
+    right:-30px;
+    top:-30px;
+    width:130px;
+    height:130px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+  }
+  .brandmark{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    z-index:2;
+  }
+  .brandmark .dot{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--cream);
+  }
+  .brandmark .word{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--cream);
+    opacity:0.92;
+  }
+  .front-main{ z-index:2; }
+  .name{
+    font-family:'Poppins', sans-serif;
+    font-weight:700;
+    font-size:clamp(24px, 6.5vw, 30px);
+    line-height:1.08;
+    margin:0 0 6px 0;
+    letter-spacing:-0.01em;
+  }
+  .role{
+    font-family:'Inter', sans-serif;
+    font-weight:500;
+    font-size:13.5px;
+    color:var(--purple-300);
+    letter-spacing:0.01em;
+  }
+  .front-footer{
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:11px;
+    color:var(--purple-300);
+    letter-spacing:0.03em;
+  }
+  .front-footer .flip-cue{
+    display:flex; align-items:center; gap:5px;
+    opacity:0.85;
+  }
+  .front-footer svg{width:12px;height:12px;stroke:var(--purple-300);}
+
+  /* ---------- BACK ---------- */
+  .back{
+    background:var(--cream);
+    -webkit-transform:rotateY(180deg) translateZ(0);
+    transform:rotateY(180deg) translateZ(0);
+    padding:22px 24px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .back-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+  }
+  .contact-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    flex:1;
+    min-width:0;
+  }
+  .contact-row{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:12.3px;
+    color:var(--ink);
+    text-decoration:none;
+    line-height:1.3;
+  }
+  .contact-row svg{
+    width:14px;height:14px;flex-shrink:0;
+    stroke:var(--purple-700);
+  }
+  .contact-row span{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:var(--ink);
+  }
+  .contact-row .addr{
+    white-space:normal;
+    color:var(--ink-soft);
+    font-size:11.3px;
+  }
+  .qr-block{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+    flex-shrink:0;
+  }
+  .qr-wrap{
+    background:#fff;
+    padding:6px;
+    border-radius:10px;
+    border:1px solid var(--line-dark);
+    width:84px;
+    height:84px;
+  }
+  .qr-wrap img{ display:block; width:100%; height:100%; image-rendering:pixelated; }
+  .qr-label{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:10px;
+    letter-spacing:0.03em;
+    color:var(--purple-700);
+  }
+
+  .back-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    border-top:1px solid var(--line-dark);
+    padding-top:12px;
+  }
+  .back-brand{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:12px;
+    color:var(--purple-700);
+    letter-spacing:0.02em;
+  }
+  .save-btn{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:11.5px;
+    background:var(--purple-700);
+    color:#fff;
+    border:none;
+    padding:8px 13px;
+    border-radius:8px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    letter-spacing:0.01em;
+    transition:background 0.2s ease, transform 0.15s ease;
+  }
+  .save-btn:hover{ background:var(--purple-800); transform:translateY(-1px); }
+  .save-btn:active{ transform:translateY(0); }
+  .save-btn svg{ width:13px;height:13px; stroke:#fff; }
+  .save-col{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:4px;
+  }
+  .android-hint{
+    display:none;
+    font-size:9.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.01em;
+  }
+  body.is-android .android-hint{ display:block; }
+
+  @media (max-width:420px){
+    .card-scene{ width:92vw; }
+    .contact-row{ font-size:11.5px; }
+    .qr-wrap{ width:72px; height:72px; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+    tap the card to flip
+  </div>
+
+  <div class="card-scene" id="cardScene">
+    <div class="card">
+
+      <div class="face front">
+        <div class="brandmark">
+          <div class="dot"></div>
+          <div class="word">Odoo</div>
+        </div>
+        <div class="front-main">
+          <p class="name">Tyler Strandberg</p>
+          <p class="role">Partner Account Executive</p>
+        </div>
+        <div class="front-footer">
+          <span>Brisbane, CA · United States</span>
+          <span class="flip-cue">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+            flip
+          </span>
+        </div>
+      </div>
+
+      <div class="face back">
+        <div class="back-top">
+          <div class="contact-list">
+            <a class="contact-row" href="tel:+16503923418" onclick="event.stopPropagation()">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92z"/></svg>
+              <span>+1 650 392 3418</span>
+            </a>
+            <a class="contact-row" href="mailto:stty@odoo.com" onclick="event.stopPropagation()">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6 12 13 2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+              <span>stty@odoo.com</span>
+            </a>
+            <a class="contact-row" href="https://www.linkedin.com/in/tyler-strandberg-2a02311a0/" target="_blank" onclick="event.stopPropagation()">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v1.5A5.98 5.98 0 0 1 16 8Z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+              <span>linkedin.com/in/tyler-strandberg</span>
+            </a>
+            <div class="contact-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span class="addr">8000 Marina Blvd Ste 300, Brisbane, CA 94005</span>
+            </div>
+          </div>
+          <div class="qr-block">
+            <div class="qr-wrap">
+              <img src="data:image/png;base64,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" alt="QR code to Tyler Strandberg's digital business card" />
+            </div>
+            <span class="qr-label">Scan for my card</span>
+          </div>
+        </div>
+
+        <div class="back-bottom">
+          <span class="back-brand">Odoo Inc</span>
+          <div class="save-col">
+            <a class="save-btn" id="saveBtn" href="tyler-strandberg.vcf">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+              Save contact
+            </a>
+            <span class="android-hint" id="androidHint">Open the download to add it &rarr;</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const scene = document.getElementById('cardScene');
+  scene.addEventListener('click', () => scene.classList.toggle('flipped'));
+
+  // Show the "check your Downloads" hint only on Android, where browsers
+  // typically save the vCard as a file instead of offering to add it directly.
+  if (/android/i.test(navigator.userAgent)) {
+    document.body.classList.add('is-android');
+  }
+
+  // Let the link do its native thing (open/save the vcf); just stop the tap
+  // from also triggering the card flip underneath it.
+  document.getElementById('saveBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+</script>
+</body>
+</html>
